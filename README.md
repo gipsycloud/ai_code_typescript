@@ -281,7 +281,7 @@ docker compose exec app npx prisma generate
 
 **YOUR_NAME**
 
-GitHub: [@YOUR_USERNAME](https://github.com/YOUR_USERNAME)
+GitHub: [@gipsycloud](https://github.com/gipsycloud)
 
 ---
 
