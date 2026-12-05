@@ -213,6 +213,22 @@ Restart your application after updating the environment variables.
 To publish a package to GitHub Packages:
 
 ```bash
+npm publish
+```
+
+If the package name and registry are configured correctly, npm will publish it to GitHub Packages.
+
+If you get an error that the version already exists, update the version:
+```bash
+npm version patch
+```
+
+Then publish again:
+```bash
+npm publish
+```
+
+```bash
 npm publish --registry=https://npm.pkg.github.com
 ```
 
