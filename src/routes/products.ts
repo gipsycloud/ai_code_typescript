@@ -37,7 +37,7 @@ productsRouter.get("/:slug", async(req, res) => {
   res.json(product);
 });
 
-productsRouter.post("/", async(req, res) => {
+productsRouter.post("/",requireAuth, async(req, res) => {
   const parsed = createProductSchema.safeParse(req.body);
   if(!parsed.success) {
     return res.status(404).json({ error: parsed.error.flatten() });

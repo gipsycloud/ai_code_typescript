@@ -1,11 +1,21 @@
 import "dotenv/config";
 import express, { type ErrorRequestHandler } from "express";
 import { productsRouter } from "./routes/products";
+import { ordersRouter } from "./routes/orders.js";
 import { authRouter } from "./routes/auth";
 import { logger } from "./lib/logger";
 import prisma from "./lib/prisma";
+import {stripeWebhook} from "./routes/stripeWebhook";
+import { stripe } from "./lib/stripe";
 
 const app = express();
+
+app.post(
+  "/api/webhooks/stripe",
+  express.raw({ type: "application/json"}),
+  stripeWebhook
+),
+
 app.use((req, res, next) => {
   const startedAt = Date.now();
   res.on("finish", () => {
@@ -21,9 +31,9 @@ app.use((req, res, next) => {
 app.use(express.json());
 
 app.use("/api/auth", authRouter);
-
 app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/products", productsRouter);
+app.use("/api/orders", ordersRouter);
 
 const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   logger.error("Unhandled application error", error, {

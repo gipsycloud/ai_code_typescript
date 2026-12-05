@@ -4,12 +4,15 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "admin12345";
-  const customerPassword = process.env.SEED_CUSTOMER_PASSWORD ?? "customer12345";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "seedadminpass";
+  const customerPassword = process.env.SEED_CUSTOMER_PASSWORD ?? "seedcustomerpass";
 
   await prisma.user.upsert({
     where: { email: "admin@example.com" },
-    update: { role: "ADMIN" },
+    update: {
+      role: "ADMIN",
+      passwordHash: await bcrypt.hash(adminPassword, 12),
+    },
     create: {
       email: "admin@example.com",
       passwordHash: await bcrypt.hash(adminPassword, 12),
@@ -19,7 +22,9 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: "customer@example.com" },
-    update: {},
+    update: {
+      passwordHash: await bcrypt.hash(customerPassword, 12),
+    },
     create: {
       email: "customer@example.com",
       passwordHash: await bcrypt.hash(customerPassword, 12),
