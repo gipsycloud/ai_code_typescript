@@ -5,16 +5,8 @@ import { ordersRouter } from "./routes/orders.js";
 import { authRouter } from "./routes/auth";
 import { logger } from "./lib/logger";
 import prisma from "./lib/prisma";
-import {stripeWebhook} from "./routes/stripeWebhook";
-import { stripe } from "./lib/stripe";
 
 const app = express();
-
-app.post(
-  "/api/webhooks/stripe",
-  express.raw({ type: "application/json"}),
-  stripeWebhook
-),
 
 app.use((req, res, next) => {
   const startedAt = Date.now();

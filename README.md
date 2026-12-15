@@ -2,7 +2,7 @@
 
 A backend API for an online digital products shop, built with **Node.js, TypeScript, Express, Prisma, and PostgreSQL**.
 
-The project provides user authentication, product management, and Stripe-powered payment processing. It is designed to run locally with Docker Compose or be deployed as a Docker container.
+The project provides user authentication, product management, and immediate order fulfillment without payment processing. It is designed to run locally with Docker Compose or be deployed as a Docker container.
 
 ---
 
@@ -11,8 +11,7 @@ The project provides user authentication, product management, and Stripe-powered
 - 🔐 User registration and authentication
 - 👤 Role-based access control
 - 📦 Digital product management
-- 💳 Stripe Checkout integration
-- 🔔 Stripe webhook handling
+- 🎟️ Immediate order fulfillment with generated license keys
 - 🗄️ PostgreSQL database with Prisma ORM
 - 🐳 Docker and Docker Compose support
 - ⚙️ TypeScript-based backend architecture
@@ -29,7 +28,6 @@ The project provides user authentication, product management, and Stripe-powered
 | PostgreSQL | Relational database            |
 | Prisma ORM | Database access and migrations |
 | Docker     | Containerization               |
-| Stripe     | Payment processing             |
 
 ---
 
@@ -43,7 +41,6 @@ Make sure you have the following installed:
 - npm
 - Docker
 - Docker Compose
-- Stripe CLI (for local webhook testing)
 
 ### 1. Clone the repository
 
@@ -61,13 +58,9 @@ Create a `.env` file in the project root.
 DATABASE_URL="postgresql://postgres:password@db:5432/digital_shop"
 
 JWT_SECRET="your_jwt_secret"
-
-STRIPE_SECRET_KEY="sk_test_your_stripe_secret_key"
-
-STRIPE_WEBHOOK_SECRET="whsec_your_webhook_secret"
 ```
 
-> Replace the example values with your actual configuration. Never commit your `.env` file or expose Stripe secret keys.
+> Replace the example values with your actual configuration. Never commit your `.env` file.
 
 ### 3. Start the application
 
@@ -184,28 +177,6 @@ docker compose exec db psql \
 
 ---
 
-## 💳 Stripe Integration
-
-This project uses Stripe Checkout for payment processing and Stripe webhooks to handle payment events.
-
-### Start Stripe webhook forwarding
-
-```bash
-stripe listen \
-  --events checkout.session.completed,checkout.session.async_payment_succeeded \
-  --forward-to localhost:3000/api/webhooks/stripe
-```
-
-Stripe CLI will display a webhook signing secret beginning with `whsec_`.
-
-Add that secret to your `.env` file:
-
-```env
-STRIPE_WEBHOOK_SECRET="whsec_your_webhook_secret"
-```
-
-Restart your application after updating the environment variables.
-
 ---
 
 ## 📦 Publishing an npm Package
@@ -267,9 +238,7 @@ docker compose exec app npx prisma generate
 
 - [ ] Product listing and details
 - [ ] Shopping cart
-- [ ] Stripe Checkout session creation
-- [ ] Payment status management
-- [ ] Digital product delivery
+- [x] Immediate order fulfillment without payment
 - [ ] Order history
 - [ ] Admin dashboard
 - [ ] Automated testing

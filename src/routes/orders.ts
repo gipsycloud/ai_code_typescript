@@ -1,9 +1,8 @@
 import { Router } from "express";
-import {check, z } from "zod";
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import prisma  from "../lib/prisma";
-import {stripe } from "../lib/stripe";
 import { requireAuth } from "../middleware/auth";
-import { parse } from "dotenv";
 
 export const ordersRouter = Router();
 
@@ -11,7 +10,7 @@ const checkoutSchema = z.object({
   productIds: z.array(z.string()).min(1).max(20),
 });
 
-ordersRouter.post("/checkout", async(req, res) => {
+ordersRouter.post("/checkout", requireAuth, async(req, res) => {
   const parsed = checkoutSchema.safeParse(req.body);
 
   if(!parsed.success) {
@@ -36,41 +35,32 @@ ordersRouter.post("/checkout", async(req, res) => {
   const order = await prisma.order.create({
     data: {
       userId: req.user!.sub,
+      status: "PAID",
       totalCents,
       items: {
-        create: products.map((p) => ({ productId: p.id, priceCents: p.priceCents })),
+        create: products.map((p) => ({
+          productId: p.id,
+          priceCents: p.priceCents,
+          licenseKey: randomUUID().toUpperCase(),
+        })),
       }
-    }
-  });
-  try {
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      client_reference_id: order.id,
-      metadata: {
-        orderId: order.id
-      },
-      line_items: products.map((p) => ({
-        quantity: 1,
-        price_data: {
-          currency: p.currency.toLowerCase(),
-          unit_amount: p.priceCents,
-          product_data: { name: p.name }
+    },
+    select: {
+      id: true,
+      status: true,
+      totalCents: true,
+      createdAt: true,
+      items: {
+        select: {
+          id: true,
+          productId: true,
+          priceCents: true,
+          licenseKey: true,
         },
-      })),
-      success_url: `${process.env.APP_URL}/orders/success?order=${order.id}`,
-      cancel_url: `${process.env.APP_URL}/orders/cancelled`,
-    });
-
-    await prisma.order.update({
-      where: { id: order.id},
-      data: { stripeSessionId: session.id },
-    });
-
-  } catch (e) {
-    await prisma.order.update({ where: { id: order.id}, data: { status: "FAILED"}});
-    console.error(e);
-    res.status(502).json({ error: "Could not start payment"});
-  }
+      },
+    },
+  });
+  return res.status(201).json(order);
 });
 
 ordersRouter.get("/", requireAuth, async (req, res) => {
