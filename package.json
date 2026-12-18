@@ -1,6 +1,6 @@
 {
   "name": "@gipsycloud/digital-tools",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Master file npm package",
   "main": "index.js",
   "scripts": {
