@@ -2,6 +2,13 @@ import { Router } from 'express';
 import { z } from 'zod';
 import prisma  from "../lib/prisma";
 import { requireAuth, requireAdmin } from "../middleware/auth";
+import multer from "multer";
+import { uploadFile } from "../lib/storage";
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 100 * 1024 * 1024 },
+})
 
 export const productsRouter = Router();
 
@@ -52,3 +59,28 @@ productsRouter.post("/",requireAuth, async(req, res) => {
     throw e;
   }
 });
+
+productsRouter.post(
+  "/:id/file",
+  requireAuth,
+  requireAdmin,
+  upload.single("file"),
+  async (req, res) => {
+    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const product = await prisma.product.findUnique({ where: { id } });
+
+    if(!product) return res.status(400).json({ error: "Prouct not found"});
+
+    const ext = req.file.originalname.includes(".")
+            ? req.file.originalname.slice(req.file.originalname.lastIndexOf(".")).toLowerCase()
+            : "";
+
+    const fileKey = `product/${product.id}/${Date.now()}${ext}`;
+    
+    await uploadFile(fileKey, req.file.buffer, req.file.mimetype || "application/octet-stream");
+    await prisma.product.update({ where: {id: product.id}, data: {fileKey}});
+
+    res.json({ ok: true, fileKey});
+  }
+)

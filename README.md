@@ -141,6 +141,15 @@ curl -X POST http://localhost:3000/api/auth/register \
     "email": "admin@example.com",
     "password": "supersecret123"
   }'
+
+ADMIN=$(curl -s -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"seedadminpass"}' | jq -r .token)
+
+echo "$ADMIN" | cut -d. -f2 | base64 -d 2>/dev/null; echo
+
+echo $ADMIN
+ 
 ```
 
 ### Create a product
@@ -162,6 +171,32 @@ curl -X POST http://localhost:3000/api/products \
 
 The example product price is **$19.00 USD**, represented as `1900` cents.
 
+### List all of Products
+```
+bash
+sudo apt-get install jq
+```
+
+### for viewing with json form in terminal
+```
+curl -s http://localhost:3001/api/products | jq .
+```
+
+### Checkout Order
+```
+curl -X POST http://localhost:3001/api/orders/checkout \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $token" \
+            -d '{"productIds":["cmx0798wz0003i8q2oz80lmja"]}'
+```
+
+### Upload file
+```
+bash
+curl -X POST http://localhost:3001/api/products/PRODUCT_ID/file \
+  -H "Authorization: Bearer $ADMIN" \
+  -F "file=@/c/Users/yourname/Downloads/myfile.zip"
+```
 ### Promote a user to ADMIN
 
 For local development only, you can update a user's role directly in PostgreSQL:

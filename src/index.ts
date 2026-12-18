@@ -5,6 +5,7 @@ import { ordersRouter } from "./routes/orders.js";
 import { authRouter } from "./routes/auth";
 import { logger } from "./lib/logger";
 import prisma from "./lib/prisma";
+import { downloadsRouter } from "./routes/downloads";
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/auth", authRouter);
 app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/products", productsRouter);
 app.use("/api/orders", ordersRouter);
+app.use("/api/downloads", downloadsRouter);
 
 const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   logger.error("Unhandled application error", error, {
