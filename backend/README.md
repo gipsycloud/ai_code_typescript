@@ -70,14 +70,15 @@ Build and start the application using Docker Compose:
 docker compose up -d --build
 ```
 
-The application should now be available at:
+The frontend should now be available at:
 
 ```text
-http://localhost:3001
+http://localhost
 ```
 
-The frontend and API are served by the same container and origin. The frontend
-uses `/api` by default, so no deployment-specific `VITE_API_URL` is required.
+The backend health endpoint is available directly at `http://localhost:3000/health`.
+The frontend and API are served from the same public origin through nginx. The
+frontend uses `/api` by default, so no deployment-specific `VITE_API_URL` is required.
 If the API must use a separate public domain, provide it at image build time:
 
 ```bash
@@ -253,6 +254,10 @@ Make sure your `package.json` includes the correct GitHub Packages configuration
 ## 🧪 Development Commands
 
 ```bash
+# Config valid for docker compose script
+docker compose config
+docker compose config --environment
+
 # Start the application
 docker compose up -d
 
