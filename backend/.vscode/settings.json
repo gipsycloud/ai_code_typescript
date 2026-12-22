@@ -1,0 +1,6 @@
+{
+    "js/ts.tsdk.path": "node_modules/typescript",
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "python.terminal.useEnvFile": true
+}
