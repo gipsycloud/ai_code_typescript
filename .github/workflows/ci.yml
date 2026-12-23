@@ -13,8 +13,8 @@ jobs:
         working-directory: backend
 
     env:
-      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set in .env}
-      DIRECT_URL: ${DATABASE_URL:?DATABASE_URL must be set in .env}
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/digital_tools?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/digital_tools?schema=public
 
     services:
       postgres:
