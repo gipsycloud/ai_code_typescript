@@ -16,10 +16,10 @@ jobs:
         include:
           - name: backend
             context: ./backend
-            dockerfile: Dockerfile
+            dockerfile: ./backend/Dockerfile
           - name: frontend
             context: ./frontend
-            dockerfile: Dockerfile
+            dockerfile: ./frontend/Dockerfile
     steps:
       - uses: actions/checkout@v4
 
