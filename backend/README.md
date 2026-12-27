@@ -251,6 +251,29 @@ Make sure your `package.json` includes the correct GitHub Packages configuration
 
 ---
 
+## 🧪 CI workflow
+
+The GitHub Actions workflow at `.github/workflows/ci.yml` checks the backend
+Prisma schema, generates the Prisma Client, applies migrations to a temporary
+PostgreSQL service, and builds the backend. It also lints and builds the
+frontend. The backend does not currently define an `npm run lint` script.
+
+To inspect or run the workflow locally with [act](https://github.com/nektos/act),
+first start Docker and run these commands from the repository root (the
+directory containing `.github`):
+
+```bash
+act -l
+act -W .github/workflows/ci.yml -j backend
+act -W .github/workflows/ci.yml -j frontend
+```
+
+The workflow supplies a disposable PostgreSQL connection for the backend job,
+so no online database credentials are needed to run CI locally. Do not put
+production secrets in the workflow or commit them to the repository.
+
+---
+
 ## 🧪 Development Commands
 
 ```bash
